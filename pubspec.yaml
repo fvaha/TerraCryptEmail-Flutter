@@ -1,0 +1,78 @@
+name: terra_crypt_email
+description: A comprehensive Flutter email client with IMAP/SMTP support
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # Email protocols (latest version)
+  enough_mail: ^2.1.6
+  
+  # File handling (updated for latest packages)
+  file_picker: ^10.2.1
+  file_selector: ^1.0.3
+  path_provider: ^2.1.1
+  path: ^1.8.3
+  
+  # Rich text editor (email-optimized) - temporarily disabled for web compatibility
+  # flutter_widget_from_html: ^0.14.7
+  # flutter_html: ^3.0.0-beta.2
+  
+  # Modern Form Handling
+  flutter_hooks: ^0.21.2
+  hooks_riverpod: ^2.4.9
+  
+  # UI components
+  flutter_dotenv: ^5.1.0
+  
+  # State management
+  provider: ^6.1.1
+  
+  # HTTP and networking (updated for latest enough_mail)
+  http: ^1.1.0
+  
+  # Local storage
+  shared_preferences: ^2.2.2
+  sqflite: ^2.3.0
+  sqflite_common_ffi: ^2.3.2
+  
+  # PDF generation (updated for compatibility)
+  pdf: ^3.11.3
+  printing: ^5.14.2
+  
+  # Share functionality
+  share_plus: ^11.0.0
+  
+  # Icons and UI
+  cupertino_icons: ^1.0.8
+  flutter_slidable: ^4.0.0
+  
+  # Date formatting
+  intl: ^0.19.0
+  
+  # HTML rendering
+  flutter_html: ^3.0.0-beta.2
+  
+  # Image handling
+  image_picker: ^1.0.7
+  
+  # Crypto for secure storage
+  crypto: ^3.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - .env
+    - assets/images/
+    - assets/icons/ 
