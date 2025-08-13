@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/contacts_provider.dart';
 import '../models/contact.dart';
 import '../utils/theme.dart';
+import '../widgets/logo_widget.dart';
 
 class ContactsScreen extends StatefulWidget {
   final bool select_mode;
@@ -36,9 +37,21 @@ class _ContactsScreenState extends State<ContactsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final is_dark = theme.brightness == Brightness.dark;
+    
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Contacts'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const LogoWidget(size: 24, show_text: false),
+            const SizedBox(width: 12),
+            const Text('Contacts'),
+          ],
+        ),
+        backgroundColor: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
+        foregroundColor: is_dark ? AppTheme.dark_text : AppTheme.light_text,
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
@@ -72,12 +85,34 @@ class _ContactsScreenState extends State<ContactsScreen> {
             child: Consumer<ContactsProvider>(
               builder: (context, contacts_provider, child) {
                 if (contacts_provider.is_loading) {
-                  return const Center(child: CircularProgressIndicator());
+                  return Center(
+                    child: CircularProgressIndicator(
+                      color: AppTheme.gold_primary,
+                    ),
+                  );
                 }
 
                 if (contacts_provider.contacts.isEmpty) {
-                  return const Center(
-                    child: Text('No contacts found'),
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.people_outline,
+                          size: 64,
+                          color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'No contacts found',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w500,
+                            color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   );
                 }
 
@@ -99,34 +134,57 @@ class _ContactsScreenState extends State<ContactsScreen> {
               onPressed: () {
                 _show_contact_dialog(context);
               },
+              backgroundColor: AppTheme.gold_primary,
+              foregroundColor: Colors.black,
               child: const Icon(Icons.add),
             ),
     );
   }
 
   Widget _build_contact_tile(Contact contact, ContactsProvider contacts_provider) {
+    final theme = Theme.of(context);
+    final is_dark = theme.brightness == Brightness.dark;
+    
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: AppTheme.primary_color,
+        backgroundColor: AppTheme.gold_primary,
         child: Text(
           contact.name.isNotEmpty ? contact.name[0].toUpperCase() : '?',
           style: const TextStyle(
-            color: Colors.white,
+            color: Colors.black,
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
-      title: Text(contact.name),
+      title: Text(
+        contact.name,
+        style: TextStyle(
+          color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
+        ),
+      ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(contact.email),
-          if (contact.company != null) Text(contact.company!),
+          Text(
+            contact.email,
+            style: TextStyle(
+              color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
+            ),
+          ),
+          if (contact.company != null) Text(
+            contact.company!,
+            style: TextStyle(
+              color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
+            ),
+          ),
         ],
       ),
       trailing: widget.select_mode
           ? IconButton(
-              icon: const Icon(Icons.check),
+              icon: Icon(
+                Icons.check,
+                color: AppTheme.gold_primary,
+              ),
               onPressed: () {
                 Navigator.pop(context, contact);
               },
@@ -147,9 +205,15 @@ class _ContactsScreenState extends State<ContactsScreen> {
                   value: 'edit',
                   child: Text('Edit'),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'delete',
-                  child: Text('Delete'),
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete, color: AppTheme.error_color, size: 20),
+                      const SizedBox(width: 8),
+                      Text('Delete', style: TextStyle(color: AppTheme.error_color)),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -255,6 +319,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
 
               Navigator.pop(context);
             },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.gold_primary,
+              foregroundColor: Colors.black,
+            ),
             child: Text(contact == null ? 'Add' : 'Save'),
           ),
         ],
@@ -278,7 +346,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
               contacts_provider.delete_contact(contact.id);
               Navigator.pop(context);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.error_color),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.error_color,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('Delete'),
           ),
         ],

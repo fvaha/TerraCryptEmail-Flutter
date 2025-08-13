@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
+import '../utils/theme.dart';
+import '../widgets/logo_widget.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -48,10 +50,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme_provider = Provider.of<ThemeProvider>(context);
+    final theme = Theme.of(context);
+    final is_dark = theme.brightness == Brightness.dark;
     
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const LogoWidget(size: 24, show_text: false),
+            const SizedBox(width: 12),
+            const Text('Settings'),
+          ],
+        ),
+        backgroundColor: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
+        foregroundColor: is_dark ? AppTheme.dark_text : AppTheme.light_text,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -125,7 +138,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.person),
+                    leading: Icon(
+                      Icons.person,
+                      color: AppTheme.gold_primary,
+                    ),
                     title: const Text('Profile'),
                     subtitle: const Text('Manage your profile'),
                     onTap: () {
@@ -133,7 +149,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                   ),
                   ListTile(
-                    leading: const Icon(Icons.security),
+                    leading: Icon(
+                      Icons.security,
+                      color: AppTheme.gold_primary,
+                    ),
                     title: const Text('Security'),
                     subtitle: const Text('Change password and security settings'),
                     onTap: () {
@@ -141,7 +160,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                   ),
                   ListTile(
-                    leading: const Icon(Icons.storage),
+                    leading: Icon(
+                      Icons.storage,
+                      color: AppTheme.gold_primary,
+                    ),
                     title: const Text('Storage'),
                     subtitle: const Text('Manage storage and cache'),
                     onTap: () {
@@ -157,26 +179,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.info),
+                    leading: Icon(
+                      Icons.info,
+                      color: AppTheme.gold_primary,
+                    ),
                     title: const Text('Version'),
                     subtitle: const Text('1.0.0'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.description),
+                    leading: Icon(
+                      Icons.description,
+                      color: AppTheme.gold_primary,
+                    ),
                     title: const Text('Terms of Service'),
                     onTap: () {
                       // TODO: Show terms of service
                     },
                   ),
                   ListTile(
-                    leading: const Icon(Icons.privacy_tip),
+                    leading: Icon(
+                      Icons.privacy_tip,
+                      color: AppTheme.gold_primary,
+                    ),
                     title: const Text('Privacy Policy'),
                     onTap: () {
                       // TODO: Show privacy policy
                     },
                   ),
                   ListTile(
-                    leading: const Icon(Icons.logout),
+                    leading: Icon(
+                      Icons.logout,
+                      color: AppTheme.error_color,
+                    ),
                     title: const Text('Logout'),
                     onTap: () {
                       _show_logout_dialog();
@@ -192,13 +226,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _build_section_header(String title) {
+    final theme = Theme.of(context);
+    final is_dark = theme.brightness == Brightness.dark;
+    
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.bold,
+          color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
         ),
       ),
     );
@@ -219,7 +257,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               return ListTile(
                 title: Text(language),
                 trailing: _selected_language == language
-                    ? const Icon(Icons.check)
+                    ? Icon(
+                        Icons.check,
+                        color: AppTheme.gold_primary,
+                      )
                     : null,
                 onTap: () {
                   setState(() {
@@ -232,6 +273,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             },
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+        ],
       ),
     );
   }
@@ -252,6 +299,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return ChoiceChip(
                   label: Text('$interval min'),
                   selected: _sync_interval == interval,
+                  selectedColor: AppTheme.gold_primary,
                   onSelected: (selected) {
                     if (selected) {
                       setState(() {
@@ -266,6 +314,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ],
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+        ],
       ),
     );
   }
@@ -287,6 +341,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               final auth_provider = Provider.of<AuthProvider>(context, listen: false);
               auth_provider.logout();
             },
+            style: TextButton.styleFrom(
+              foregroundColor: AppTheme.error_color,
+            ),
             child: const Text('Logout'),
           ),
         ],

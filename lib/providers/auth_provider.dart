@@ -19,28 +19,19 @@ class AuthProvider extends ChangeNotifier {
   int? get smtp_port => _smtp_port;
 
   Future<void> initialize() async {
-    final prefs = await SharedPreferences.getInstance();
-    _is_authenticated = prefs.getBool('is_authenticated') ?? false;
-    _user_email = prefs.getString('user_email');
-    _user_name = prefs.getString('user_name');
-    _imap_server = prefs.getString('imap_server');
-    _imap_port = prefs.getInt('imap_port');
-    _smtp_server = prefs.getString('smtp_server');
-    _smtp_port = prefs.getInt('smtp_port');
+    // Remove auto-login functionality - always start with no authentication
+    _is_authenticated = false;
+    _user_email = null;
+    _user_name = null;
+    _imap_server = null;
+    _imap_port = null;
+    _smtp_server = null;
+    _smtp_port = null;
     notifyListeners();
   }
 
   Future<void> login(String email, String password, String imap_server, int imap_port, String smtp_server, int smtp_port) async {
-    final prefs = await SharedPreferences.getInstance();
-    
-    await prefs.setBool('is_authenticated', true);
-    await prefs.setString('user_email', email);
-    await prefs.setString('user_name', email.split('@')[0]);
-    await prefs.setString('imap_server', imap_server);
-    await prefs.setInt('imap_port', imap_port);
-    await prefs.setString('smtp_server', smtp_server);
-    await prefs.setInt('smtp_port', smtp_port);
-
+    // Store credentials temporarily for current session only
     _is_authenticated = true;
     _user_email = email;
     _user_name = email.split('@')[0];
@@ -53,10 +44,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    final prefs = await SharedPreferences.getInstance();
-    
-    await prefs.clear();
-
+    // Clear all session data
     _is_authenticated = false;
     _user_email = null;
     _user_name = null;

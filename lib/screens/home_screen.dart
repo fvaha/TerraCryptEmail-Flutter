@@ -24,21 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final auth_provider = Provider.of<AuthProvider>(context, listen: false);
     await auth_provider.initialize();
     
-    if (auth_provider.is_authenticated) {
-      final email_provider = Provider.of<EmailProvider>(context, listen: false);
-      final contacts_provider = Provider.of<ContactsProvider>(context, listen: false);
-      
-      await email_provider.connect_to_server(
-        auth_provider.user_email!,
-        '', // Password should be stored securely
-        auth_provider.imap_server!,
-        auth_provider.imap_port!,
-        auth_provider.smtp_server!,
-        auth_provider.smtp_port!,
-      );
-      
-      await contacts_provider.load_contacts();
-    }
+    // No auto-connection - user must manually log in each time
   }
 
   @override

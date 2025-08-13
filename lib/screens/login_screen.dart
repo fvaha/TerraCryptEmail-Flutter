@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/email_provider.dart';
 import '../utils/theme.dart';
+import '../widgets/logo_widget.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -134,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               width: 4 + (index % 3) * 2,
               height: 4 + (index % 3) * 2,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.gold_primary,
                 shape: BoxShape.circle,
               ),
             ),
@@ -146,16 +147,18 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final is_dark = theme.brightness == Brightness.dark;
+    
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              AppTheme.primary_color,
-              AppTheme.secondary_color,
-            ],
+            colors: is_dark 
+                ? [AppTheme.dark_background, AppTheme.dark_surface]
+                : [AppTheme.light_background, AppTheme.light_surface],
           ),
         ),
         child: Stack(
@@ -185,18 +188,23 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
-                                    Icons.email_outlined,
-                                    size: 64,
-                                    color: AppTheme.primary_color,
-                                  ),
-                                  const SizedBox(height: 16),
+                                  // Logo
+                                  const LogoWidget(size: 80),
+                                  const SizedBox(height: 24),
                                   Text(
-                                    'TerraCrypt Email',
+                                    'Welcome Back',
                                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                      color: AppTheme.primary_color,
+                                      color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
                                       fontWeight: FontWeight.bold,
                                     ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Sign in to your TerraCrypt Email account',
+                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
+                                    ),
+                                    textAlign: TextAlign.center,
                                   ),
                                   const SizedBox(height: 32),
                                   TextFormField(
@@ -204,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                                     decoration: const InputDecoration(
                                       labelText: 'Username',
                                       prefixIcon: Icon(Icons.person),
-                                      hintText: 'Enter your username (e.g., vahid)',
+                                      hintText: 'Enter your username',
                                     ),
                                     keyboardType: TextInputType.text,
                                     validator: (value) {
@@ -320,7 +328,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                                     child: ElevatedButton(
                                       onPressed: _is_loading ? null : _login,
                                       child: _is_loading
-                                          ? const CircularProgressIndicator(color: Colors.white)
+                                          ? const CircularProgressIndicator(color: Colors.black)
                                           : const Text('Login'),
                                     ),
                                   ),

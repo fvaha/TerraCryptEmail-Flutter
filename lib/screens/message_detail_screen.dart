@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter_html/flutter_html.dart';
 import '../models/email_message.dart';
 import '../providers/email_provider.dart';
+import '../utils/theme.dart';
 import 'compose_screen.dart';
 
 class MessageDetailScreen extends StatelessWidget {
@@ -95,29 +96,30 @@ ${message.body}
     final is_mobile = screen_width <= 768;
     
     return Scaffold(
-      backgroundColor: is_dark ? Colors.grey[900] : Colors.grey[50],
+      backgroundColor: is_dark ? AppTheme.dark_background : AppTheme.light_background,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: is_dark ? Colors.grey[850] : Colors.white,
-        foregroundColor: is_dark ? Colors.white : Colors.black87,
+        backgroundColor: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
+        foregroundColor: is_dark ? AppTheme.dark_text : AppTheme.light_text,
         title: Text(
           message.subject.isNotEmpty ? message.subject : 'No Subject',
           style: TextStyle(
             fontSize: is_desktop ? 20 : 18,
             fontWeight: FontWeight.w600,
+            color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
           ),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.reply, color: theme.primaryColor),
+            icon: Icon(Icons.reply, color: AppTheme.gold_primary),
             onPressed: () => showComposeModal(context, reply_to: message),
           ),
           IconButton(
-            icon: Icon(Icons.forward, color: theme.primaryColor),
+            icon: Icon(Icons.forward, color: AppTheme.gold_primary),
             onPressed: () => showComposeModal(context, forward_from: message),
           ),
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: theme.primaryColor),
+            icon: Icon(Icons.more_vert, color: AppTheme.gold_primary),
             onSelected: (value) {
               switch (value) {
                 case 'print':
@@ -154,13 +156,13 @@ ${message.body}
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'delete',
                 child: Row(
                   children: [
-                    Icon(Icons.delete, size: 20, color: Colors.red),
-                    SizedBox(width: 8),
-                    Text('Delete', style: TextStyle(color: Colors.red)),
+                    Icon(Icons.delete, size: 20, color: AppTheme.error_color),
+                    const SizedBox(width: 8),
+                    Text('Delete', style: TextStyle(color: AppTheme.error_color)),
                   ],
                 ),
               ),
@@ -176,7 +178,7 @@ ${message.body}
               width: double.infinity,
               padding: EdgeInsets.all(is_desktop ? 24 : 20),
               decoration: BoxDecoration(
-                color: is_dark ? Colors.grey[850] : Colors.white,
+                color: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.05),
@@ -193,13 +195,13 @@ ${message.body}
                     children: [
                       CircleAvatar(
                         radius: 25,
-                        backgroundColor: theme.primaryColor.withOpacity(0.2),
+                        backgroundColor: AppTheme.gold_primary.withOpacity(0.2),
                         child: Text(
                           message.from.isNotEmpty ? message.from[0].toUpperCase() : '?',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: theme.primaryColor,
+                            color: AppTheme.gold_primary,
                           ),
                         ),
                       ),
@@ -213,7 +215,7 @@ ${message.body}
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: is_dark ? Colors.white : Colors.black87,
+                                color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -221,7 +223,7 @@ ${message.body}
                               _format_date(message.date),
                               style: TextStyle(
                                 fontSize: 14,
-                                color: Colors.grey[600],
+                                color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
                               ),
                             ),
                           ],
@@ -230,7 +232,7 @@ ${message.body}
                       if (message.is_flagged)
                         Icon(
                           Icons.star,
-                          color: Colors.amber,
+                          color: AppTheme.gold_primary,
                           size: 20,
                         ),
                     ],
@@ -239,15 +241,15 @@ ${message.body}
                   
                   // Recipients info
                   if (message.to.isNotEmpty) ...[
-                    _build_recipient_row('To:', message.to),
+                    _build_recipient_row(context, 'To:', message.to),
                     const SizedBox(height: 8),
                   ],
                   if (message.cc.isNotEmpty) ...[
-                    _build_recipient_row('CC:', message.cc),
+                    _build_recipient_row(context, 'CC:', message.cc),
                     const SizedBox(height: 8),
                   ],
                   if (message.bcc.isNotEmpty) ...[
-                    _build_recipient_row('BCC:', message.bcc),
+                    _build_recipient_row(context, 'BCC:', message.bcc),
                     const SizedBox(height: 8),
                   ],
                 ],
@@ -261,7 +263,7 @@ ${message.body}
               margin: EdgeInsets.symmetric(horizontal: is_desktop ? 24 : 16),
               padding: EdgeInsets.all(is_desktop ? 24 : 20),
               decoration: BoxDecoration(
-                color: is_dark ? Colors.grey[850] : Colors.white,
+                color: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
@@ -279,7 +281,7 @@ ${message.body}
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: theme.primaryColor.withOpacity(0.1),
+                        color: AppTheme.gold_primary.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Column(
@@ -287,13 +289,13 @@ ${message.body}
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.attach_file, color: theme.primaryColor, size: 20),
+                              Icon(Icons.attach_file, color: AppTheme.gold_primary, size: 20),
                               const SizedBox(width: 8),
                               Text(
                                 'Attachments (${message.attachments.length})',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
-                                  color: theme.primaryColor,
+                                  color: AppTheme.gold_primary,
                                 ),
                               ),
                             ],
@@ -303,14 +305,14 @@ ${message.body}
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Row(
                               children: [
-                                Icon(Icons.insert_drive_file, color: Colors.grey[600], size: 16),
+                                Icon(Icons.insert_drive_file, color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary, size: 16),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     attachment.name,
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: is_dark ? Colors.white70 : Colors.black87,
+                                      color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
                                     ),
                                   ),
                                 ),
@@ -318,7 +320,7 @@ ${message.body}
                                   '${attachment.size} bytes',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey[500],
+                                    color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
                                   ),
                                 ),
                               ],
@@ -338,13 +340,13 @@ ${message.body}
                         "body": Style(
                           fontSize: FontSize(16),
                           lineHeight: LineHeight(1.6),
-                          color: is_dark ? Colors.white : Colors.black87,
+                          color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
                         ),
                         "p": Style(
                           margin: Margins.only(bottom: 16),
                         ),
                         "a": Style(
-                          color: theme.primaryColor,
+                          color: AppTheme.gold_primary,
                           textDecoration: TextDecoration.underline,
                         ),
                       },
@@ -355,7 +357,7 @@ ${message.body}
                       style: TextStyle(
                         fontSize: 16,
                         height: 1.6,
-                        color: is_dark ? Colors.white : Colors.black87,
+                        color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
                       ),
                     ),
                 ],
@@ -369,7 +371,10 @@ ${message.body}
     );
   }
 
-  Widget _build_recipient_row(String label, List<String> recipients) {
+  Widget _build_recipient_row(BuildContext context, String label, List<String> recipients) {
+    final theme = Theme.of(context);
+    final is_dark = theme.brightness == Brightness.dark;
+    
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -379,7 +384,7 @@ ${message.body}
             label,
             style: TextStyle(
               fontWeight: FontWeight.w600,
-              color: Colors.grey[600],
+              color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
               fontSize: 14,
             ),
           ),
@@ -389,7 +394,7 @@ ${message.body}
             recipients.join(', '),
             style: TextStyle(
               fontSize: 14,
-              color: Colors.grey[700],
+              color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
             ),
           ),
         ),

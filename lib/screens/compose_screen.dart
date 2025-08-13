@@ -5,6 +5,7 @@ import '../providers/auth_provider.dart';
 import '../models/email_message.dart';
 import '../models/contact.dart';
 import '../utils/file_picker_helper.dart';
+import '../utils/theme.dart';
 import '../widgets/email_editor.dart';
 import 'contacts_screen.dart';
 
@@ -173,11 +174,14 @@ class _ComposeScreenState extends State<ComposeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final is_dark = theme.brightness == Brightness.dark;
+    
     return Container(
       height: MediaQuery.of(context).size.height * 0.9,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(20),
           topRight: Radius.circular(20),
         ),
@@ -188,7 +192,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Theme.of(context).primaryColor,
+              color: AppTheme.gold_primary,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(20),
                 topRight: Radius.circular(20),
@@ -197,14 +201,14 @@ class _ComposeScreenState extends State<ComposeScreen> {
             child: Row(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white),
+                  icon: const Icon(Icons.close, color: Colors.black),
                   onPressed: () => Navigator.pop(context),
                 ),
                 const Expanded(
                   child: Text(
                     'Compose Message',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: Colors.black,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
@@ -217,10 +221,10 @@ class _ComposeScreenState extends State<ComposeScreen> {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
                           ),
                         )
-                      : const Icon(Icons.send, color: Colors.white),
+                      : const Icon(Icons.send, color: Colors.black),
                   onPressed: _is_loading ? null : _send_message,
                 ),
               ],
@@ -306,21 +310,36 @@ class _ComposeScreenState extends State<ComposeScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.grey[100],
+                        color: is_dark ? AppTheme.dark_card : Colors.grey[100],
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Attachments:', style: TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            'Attachments:',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
+                            ),
+                          ),
                           const SizedBox(height: 8),
                           ...(_attachments.map((path) => Row(
                             children: [
                               Expanded(
-                                child: Text(path.split('/').last),
+                                child: Text(
+                                  path.split('/').last,
+                                  style: TextStyle(
+                                    color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
+                                  ),
+                                ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.close, size: 16),
+                                icon: Icon(
+                                  Icons.close,
+                                  size: 16,
+                                  color: AppTheme.error_color,
+                                ),
                                 onPressed: () {
                                   setState(() {
                                     _attachments.remove(path);

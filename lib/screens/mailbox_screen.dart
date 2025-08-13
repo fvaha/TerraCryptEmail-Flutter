@@ -6,6 +6,7 @@ import '../providers/email_provider.dart';
 import '../providers/auth_provider.dart';
 import '../models/email_message.dart';
 import '../utils/theme.dart';
+import '../widgets/logo_widget.dart';
 import 'compose_screen.dart';
 import 'message_detail_screen.dart';
 import 'settings_screen.dart';
@@ -48,11 +49,11 @@ class _MailboxScreenState extends State<MailboxScreen> {
     final is_mobile = screen_width <= 768;
     
     return Scaffold(
-      backgroundColor: is_dark ? Colors.grey[900] : Colors.grey[50],
+      backgroundColor: is_dark ? AppTheme.dark_background : AppTheme.light_background,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: is_dark ? Colors.grey[850] : Colors.white,
-        foregroundColor: is_dark ? Colors.white : Colors.black87,
+        backgroundColor: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
+        foregroundColor: is_dark ? AppTheme.dark_text : AppTheme.light_text,
         leading: is_mobile ? IconButton(
           icon: const Icon(Icons.menu),
           onPressed: () {
@@ -61,13 +62,21 @@ class _MailboxScreenState extends State<MailboxScreen> {
             });
           },
         ) : null,
-                 title: Text(
-           'TerraCrypt Mail',
-           style: TextStyle(
-             fontSize: is_desktop ? 28 : 24,
-             fontWeight: FontWeight.w600,
-           ),
-         ),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const LogoWidget(size: 32, show_text: false),
+            const SizedBox(width: 12),
+            Text(
+              'TerraCrypt Mail',
+              style: TextStyle(
+                fontSize: is_desktop ? 28 : 24,
+                fontWeight: FontWeight.w600,
+                color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
@@ -119,45 +128,45 @@ class _MailboxScreenState extends State<MailboxScreen> {
           ),
         ],
       ),
-             body: Stack(
-         children: [
-           // Main content area (always visible)
-           _build_main_content(is_dark, theme, is_desktop, is_tablet, is_mobile),
-           
-           // Sidebar for desktop/tablet
-           if (is_desktop || is_tablet) _build_sidebar(is_dark, theme),
-           
-                       // Mobile drawer overlay
-            if (is_mobile && _is_sidebar_open) ...[
-              // Semi-transparent overlay
-              Positioned.fill(
-                child: GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _is_sidebar_open = false;
-                    });
-                  },
-                  child: Container(
-                    color: Colors.black.withOpacity(0.2),
-                  ),
+      body: Stack(
+        children: [
+          // Main content area (always visible)
+          _build_main_content(is_dark, theme, is_desktop, is_tablet, is_mobile),
+          
+          // Sidebar for desktop/tablet
+          if (is_desktop || is_tablet) _build_sidebar(is_dark, theme),
+          
+          // Mobile drawer overlay
+          if (is_mobile && _is_sidebar_open) ...[
+            // Semi-transparent overlay
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _is_sidebar_open = false;
+                  });
+                },
+                child: Container(
+                  color: Colors.black.withOpacity(0.2),
                 ),
               ),
-              // Drawer
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                child: _build_mobile_drawer(is_dark, theme),
-              ),
-            ],
-         ],
-       ),
+            ),
+            // Drawer
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: _build_mobile_drawer(is_dark, theme),
+            ),
+          ],
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           showComposeModal(context);
         },
-        backgroundColor: theme.primaryColor,
-        foregroundColor: Colors.white,
+        backgroundColor: AppTheme.gold_primary,
+        foregroundColor: Colors.black,
         elevation: 4,
         child: const Icon(Icons.edit),
       ),
@@ -165,10 +174,15 @@ class _MailboxScreenState extends State<MailboxScreen> {
   }
 
   Widget _build_sidebar(bool is_dark, ThemeData theme) {
+    final auth_provider = Provider.of<AuthProvider>(context, listen: false);
+    final user_email = auth_provider.user_email ?? 'Unknown User';
+    final user_name = auth_provider.user_name ?? 'U';
+    final user_initial = user_name.isNotEmpty ? user_name[0].toUpperCase() : 'U';
+    
     return Container(
       width: 280,
       decoration: BoxDecoration(
-        color: is_dark ? Colors.grey[850] : Colors.white,
+        color: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
         border: Border(
           right: BorderSide(
             color: Colors.grey.withOpacity(0.3),
@@ -193,13 +207,13 @@ class _MailboxScreenState extends State<MailboxScreen> {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: theme.primaryColor.withOpacity(0.2),
+                  backgroundColor: AppTheme.gold_primary.withOpacity(0.2),
                   child: Text(
-                    'I',
+                    user_initial,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: theme.primaryColor,
+                      color: AppTheme.gold_primary,
                     ),
                   ),
                 ),
@@ -209,18 +223,18 @@ class _MailboxScreenState extends State<MailboxScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'info@terracrypt.cc',
+                        user_email,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: is_dark ? Colors.white : Colors.black87,
+                          color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
                         ),
                       ),
                       Text(
                         'Online',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.green[600],
+                          color: AppTheme.success_color,
                         ),
                       ),
                     ],
@@ -262,11 +276,16 @@ class _MailboxScreenState extends State<MailboxScreen> {
   }
 
   Widget _build_mobile_drawer(bool is_dark, ThemeData theme) {
+    final auth_provider = Provider.of<AuthProvider>(context, listen: false);
+    final user_email = auth_provider.user_email ?? 'Unknown User';
+    final user_name = auth_provider.user_name ?? 'U';
+    final user_initial = user_name.isNotEmpty ? user_name[0].toUpperCase() : 'U';
+    
     return Container(
       width: 250,
       height: double.infinity,
       decoration: BoxDecoration(
-        color: is_dark ? Colors.grey[850] : Colors.white,
+        color: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.2),
@@ -292,13 +311,13 @@ class _MailboxScreenState extends State<MailboxScreen> {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: theme.primaryColor.withOpacity(0.2),
+                  backgroundColor: AppTheme.gold_primary.withOpacity(0.2),
                   child: Text(
-                    'I',
+                    user_initial,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: theme.primaryColor,
+                      color: AppTheme.gold_primary,
                     ),
                   ),
                 ),
@@ -308,18 +327,18 @@ class _MailboxScreenState extends State<MailboxScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'info@terracrypt.cc',
+                        user_email,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: is_dark ? Colors.white : Colors.black87,
+                          color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
                         ),
                       ),
                       Text(
                         'Online',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.green[600],
+                          color: AppTheme.success_color,
                         ),
                       ),
                     ],
@@ -364,34 +383,34 @@ class _MailboxScreenState extends State<MailboxScreen> {
     return ListTile(
       leading: Icon(
         icon,
-        color: is_selected ? theme.primaryColor : (is_dark ? Colors.white70 : Colors.black54),
+        color: is_selected ? AppTheme.gold_primary : (is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary),
         size: 20,
       ),
       title: Text(
         title,
         style: TextStyle(
-          color: is_selected ? theme.primaryColor : (is_dark ? Colors.white : Colors.black87),
+          color: is_selected ? AppTheme.gold_primary : (is_dark ? AppTheme.dark_text : AppTheme.light_text),
           fontWeight: is_selected ? FontWeight.w600 : FontWeight.w500,
           fontSize: 14,
         ),
       ),
       selected: is_selected,
-      selectedTileColor: theme.primaryColor.withOpacity(0.1),
-             onTap: () {
-         if (is_logout) {
-           final auth_provider = Provider.of<AuthProvider>(context, listen: false);
-           auth_provider.logout();
-         } else {
-           setState(() {
-             _current_index = index;
-             _is_sidebar_open = false; // Close mobile drawer
-             _selected_message = null; // Clear selection when switching folders
-           });
-           final email_provider = Provider.of<EmailProvider>(context, listen: false);
-           email_provider.set_current_folder(title.toUpperCase());
-           email_provider.fetch_messages();
-         }
-       },
+      selectedTileColor: AppTheme.gold_primary.withOpacity(0.1),
+      onTap: () {
+        if (is_logout) {
+          final auth_provider = Provider.of<AuthProvider>(context, listen: false);
+          auth_provider.logout();
+        } else {
+          setState(() {
+            _current_index = index;
+            _is_sidebar_open = false; // Close mobile drawer
+            _selected_message = null; // Clear selection when switching folders
+          });
+          final email_provider = Provider.of<EmailProvider>(context, listen: false);
+          email_provider.set_current_folder(title.toUpperCase());
+          email_provider.fetch_messages();
+        }
+      },
     );
   }
 
@@ -421,7 +440,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
   Widget _build_message_list(bool is_dark, ThemeData theme, bool is_desktop, bool is_tablet, bool is_mobile) {
     return Container(
       decoration: BoxDecoration(
-        color: is_dark ? Colors.grey[850] : Colors.white,
+        color: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
         border: Border(
           right: (is_desktop || is_tablet) ? BorderSide(
             color: Colors.grey.withOpacity(0.3),
@@ -449,10 +468,10 @@ class _MailboxScreenState extends State<MailboxScreen> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: is_dark ? Colors.white : Colors.black87,
+                    color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
                   ),
                 ),
-                                 const Spacer(),
+                const Spacer(),
               ],
             ),
           ),
@@ -466,12 +485,14 @@ class _MailboxScreenState extends State<MailboxScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        CircularProgressIndicator(),
+                        CircularProgressIndicator(
+                          color: AppTheme.gold_primary,
+                        ),
                         const SizedBox(height: 16),
                         Text(
                           'Loading messages...',
                           style: TextStyle(
-                            color: Colors.grey[600],
+                            color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
                             fontSize: 16,
                           ),
                         ),
@@ -488,13 +509,13 @@ class _MailboxScreenState extends State<MailboxScreen> {
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Colors.red.withOpacity(0.1),
+                            color: AppTheme.error_color.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Icon(
                             Icons.error_outline,
                             size: 48,
-                            color: Colors.red[400],
+                            color: AppTheme.error_color,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -503,7 +524,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w600,
-                            color: is_dark ? Colors.white : Colors.black87,
+                            color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -513,7 +534,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                             email_provider.error_message!,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: Colors.grey[600],
+                              color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
                               fontSize: 14,
                             ),
                           ),
@@ -525,8 +546,8 @@ class _MailboxScreenState extends State<MailboxScreen> {
                             email_provider.fetch_messages();
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: theme.primaryColor,
-                            foregroundColor: Colors.white,
+                            backgroundColor: AppTheme.gold_primary,
+                            foregroundColor: Colors.black,
                             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
@@ -560,7 +581,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                           child: Icon(
                             Icons.inbox_outlined,
                             size: 48,
-                            color: Colors.grey[400],
+                            color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -569,7 +590,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w500,
-                            color: is_dark ? Colors.white70 : Colors.black54,
+                            color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -577,7 +598,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                           'Your inbox is empty',
                           style: TextStyle(
                             fontSize: 14,
-                            color: Colors.grey[600],
+                            color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
                           ),
                         ),
                       ],
@@ -603,7 +624,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
 
   Widget _build_empty_detail_view(bool is_dark, ThemeData theme) {
     return Container(
-      color: is_dark ? Colors.grey[900] : Colors.grey[50],
+      color: is_dark ? AppTheme.dark_background : AppTheme.light_background,
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -611,7 +632,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
             Icon(
               Icons.email_outlined,
               size: 64,
-              color: Colors.grey[400],
+              color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
             ),
             const SizedBox(height: 16),
             Text(
@@ -619,7 +640,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w500,
-                color: is_dark ? Colors.white70 : Colors.black54,
+                color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
               ),
             ),
             const SizedBox(height: 8),
@@ -627,7 +648,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
               'Choose a message from the list to view its content',
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.grey[600],
+                color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
               ),
             ),
           ],
@@ -641,8 +662,6 @@ class _MailboxScreenState extends State<MailboxScreen> {
     final is_dark = theme.brightness == Brightness.dark;
     final is_selected = _selected_message?.id == message.id;
     
-
-    
     return Slidable(
       endActionPane: ActionPane(
         motion: const ScrollMotion(),
@@ -651,7 +670,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
             onPressed: (context) {
               email_provider.delete_message(message.id);
             },
-            backgroundColor: Colors.red[400]!,
+            backgroundColor: AppTheme.error_color,
             foregroundColor: Colors.white,
             icon: Icons.delete,
             label: 'Delete',
@@ -660,7 +679,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
             onPressed: (context) {
               email_provider.move_to_folder(message.id, 'JUNK');
             },
-            backgroundColor: Colors.orange[400]!,
+            backgroundColor: AppTheme.warning_color,
             foregroundColor: Colors.white,
             icon: Icons.report,
             label: 'Junk',
@@ -678,8 +697,8 @@ class _MailboxScreenState extends State<MailboxScreen> {
                 email_provider.mark_as_read(message.id);
               }
             },
-            backgroundColor: theme.primaryColor,
-            foregroundColor: Colors.white,
+            backgroundColor: AppTheme.gold_primary,
+            foregroundColor: Colors.black,
             icon: message.is_read ? Icons.mark_email_unread : Icons.mark_email_read,
             label: message.is_read ? 'Unread' : 'Read',
           ),
@@ -689,11 +708,11 @@ class _MailboxScreenState extends State<MailboxScreen> {
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
           color: is_selected 
-              ? theme.primaryColor.withOpacity(0.1)
-              : (is_dark ? Colors.grey[850] : Colors.white),
+              ? AppTheme.gold_primary.withOpacity(0.1)
+              : (is_dark ? AppTheme.dark_surface : AppTheme.light_surface),
           borderRadius: BorderRadius.circular(8),
           border: is_selected ? Border.all(
-            color: theme.primaryColor,
+            color: AppTheme.gold_primary,
             width: 2,
           ) : null,
         ),
@@ -706,13 +725,13 @@ class _MailboxScreenState extends State<MailboxScreen> {
               radius: 16,
               backgroundColor: message.is_read 
                   ? Colors.grey.withOpacity(0.3) 
-                  : theme.primaryColor.withOpacity(0.2),
+                  : AppTheme.gold_primary.withOpacity(0.2),
               child: Text(
                 message.from.isNotEmpty ? message.from[0].toUpperCase() : '?',
                 style: TextStyle(
                   color: message.is_read 
-                      ? Colors.grey[600] 
-                      : theme.primaryColor,
+                      ? (is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary)
+                      : AppTheme.gold_primary,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                 ),
@@ -724,8 +743,8 @@ class _MailboxScreenState extends State<MailboxScreen> {
             style: TextStyle(
               fontWeight: message.is_read ? FontWeight.w500 : FontWeight.w600,
               color: message.is_read 
-                  ? (is_dark ? Colors.white70 : Colors.black54)
-                  : (is_dark ? Colors.white : Colors.black87),
+                  ? (is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary)
+                  : (is_dark ? AppTheme.dark_text : AppTheme.light_text),
               fontSize: 14,
             ),
             overflow: TextOverflow.ellipsis,
@@ -738,8 +757,8 @@ class _MailboxScreenState extends State<MailboxScreen> {
                 message.from,
                 style: TextStyle(
                   color: message.is_read 
-                      ? Colors.grey[500] 
-                      : (is_dark ? Colors.white70 : Colors.black87),
+                      ? (is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary)
+                      : (is_dark ? AppTheme.dark_text : AppTheme.light_text),
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -750,7 +769,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: Colors.grey[600],
+                  color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
                   fontSize: 11,
                 ),
               ),
@@ -764,13 +783,13 @@ class _MailboxScreenState extends State<MailboxScreen> {
                 if (message.is_flagged)
                   Icon(
                     Icons.star,
-                    color: Colors.amber,
+                    color: AppTheme.gold_primary,
                     size: 12,
                   ),
                 Text(
                   _format_message_date(message.date),
                   style: TextStyle(
-                    color: Colors.grey[600],
+                    color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
                   ),
@@ -781,28 +800,28 @@ class _MailboxScreenState extends State<MailboxScreen> {
                     width: 4,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: theme.primaryColor,
+                      color: AppTheme.gold_primary,
                       shape: BoxShape.circle,
                     ),
                   ),
               ],
             ),
           ),
-                     onTap: () {
-             if (is_mobile) {
-               Navigator.push(
-                 context,
-                 MaterialPageRoute(
-                   builder: (context) => MessageDetailScreen(message: message),
-                 ),
-               );
-             } else {
-                                setState(() {
-                   // Always select this message, deselect others
-                   _selected_message = message;
-                 });
-             }
-           },
+          onTap: () {
+            if (is_mobile) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => MessageDetailScreen(message: message),
+                ),
+              );
+            } else {
+              setState(() {
+                // Always select this message, deselect others
+                _selected_message = message;
+              });
+            }
+          },
         ),
       ),
     );
