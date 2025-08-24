@@ -1,5 +1,6 @@
 # TerraCrypt Email - Flutter Email Client
 
+<<<<<<< HEAD
 A comprehensive Flutter email client with IMAP/SMTP support, built with the enough_mail library.
 
 ## Features
@@ -151,3 +152,6 @@ This project is proprietary software. All rights reserved.
 ## Support
 
 For support and questions, please contact the development team.
+=======
+A comprehensive Flutter email client with IMAP/SMTP support, styled like Outlook Mail for iOS.
+>>>>>>> 169c8fec9003dc85171cd4e03d5660578be87585
