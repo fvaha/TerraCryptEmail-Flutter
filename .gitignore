@@ -11,6 +11,7 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
+.cursorrules
 
 # IntelliJ related
 *.iml
@@ -43,3 +44,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Documentation and markdown files
+*.md
+
+# Unused files folder
+UNUSED/

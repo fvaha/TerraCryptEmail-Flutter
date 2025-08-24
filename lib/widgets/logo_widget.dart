@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/theme.dart';
 
 class LogoWidget extends StatelessWidget {
   final double? size;
@@ -16,34 +17,48 @@ class LogoWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final is_dark = theme.brightness == Brightness.dark;
-    final logo_color = color ?? (is_dark ? Colors.white : Colors.black);
     final text_color = is_dark ? Colors.white : Colors.black;
     
-    final logo_size = size ?? 48.0;
+    final logo_size = size ?? 64.0; // Increased default size from 48 to 64
     final text_size = logo_size * 0.4;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Logo icon (using a placeholder icon for now)
+        // Logo icon using the appropriate logo based on theme
         Container(
           width: logo_size,
           height: logo_size,
-          decoration: BoxDecoration(
-            color: Colors.amber[600],
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.amber[600]!.withOpacity(0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            // Removed shadow for cleaner look
           ),
-          child: Icon(
-            Icons.security,
-            color: Colors.white,
-            size: logo_size * 0.6,
+          child: ClipOval(
+            child: Image.asset(
+              // Use black logo for light mode, existing logo for dark mode
+              is_dark 
+                  ? 'assets/images/clean-logo-mail.png'
+                  : 'assets/images/mail-clean-black-logo.png',
+              width: logo_size,
+              height: logo_size,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                // Fallback to a styled icon if image fails to load
+                return Container(
+                  width: logo_size,
+                  height: logo_size,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppTheme.gold_primary,
+                  ),
+                  child: Icon(
+                    Icons.email,
+                    color: Colors.white,
+                    size: logo_size * 0.6,
+                  ),
+                );
+              },
+            ),
           ),
         ),
         if (show_text) ...[

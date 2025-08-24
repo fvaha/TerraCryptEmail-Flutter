@@ -34,12 +34,10 @@ class AppTheme {
         primary: gold_primary,
         secondary: gold_secondary,
         surface: light_surface,
-        background: light_background,
         error: error_color,
         onPrimary: Colors.black,
         onSecondary: Colors.black,
         onSurface: light_text,
-        onBackground: light_text,
         onError: Colors.white,
       ),
       scaffoldBackgroundColor: light_background,
@@ -61,7 +59,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
         ),
         color: light_card,
-        shadowColor: Colors.black.withOpacity(0.1),
+        shadowColor: Colors.black.withValues(alpha: 0.1),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -90,7 +88,7 @@ class AppTheme {
         filled: true,
         fillColor: Colors.grey[50],
         labelStyle: TextStyle(color: light_text_secondary),
-        hintStyle: TextStyle(color: light_text_secondary.withOpacity(0.7)),
+        hintStyle: TextStyle(color: light_text_secondary.withValues(alpha: 0.7)),
       ),
       dividerTheme: DividerThemeData(
         color: Colors.grey[300],
@@ -122,12 +120,10 @@ class AppTheme {
         primary: gold_primary,
         secondary: gold_secondary,
         surface: dark_surface,
-        background: dark_background,
         error: error_color,
         onPrimary: Colors.black,
         onSecondary: Colors.black,
         onSurface: dark_text,
-        onBackground: dark_text,
         onError: Colors.white,
       ),
       scaffoldBackgroundColor: dark_background,
@@ -149,7 +145,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
         ),
         color: dark_card,
-        shadowColor: Colors.black.withOpacity(0.3),
+        shadowColor: Colors.black.withValues(alpha: 0.3),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -178,7 +174,7 @@ class AppTheme {
         filled: true,
         fillColor: dark_card,
         labelStyle: TextStyle(color: dark_text_secondary),
-        hintStyle: TextStyle(color: dark_text_secondary.withOpacity(0.7)),
+        hintStyle: TextStyle(color: dark_text_secondary.withValues(alpha: 0.7)),
       ),
       dividerTheme: DividerThemeData(
         color: Colors.grey[700],

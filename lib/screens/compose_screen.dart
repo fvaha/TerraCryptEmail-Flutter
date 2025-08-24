@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/email_provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/contacts_provider.dart';
 import '../models/email_message.dart';
 import '../models/contact.dart';
 import '../utils/file_picker_helper.dart';
 import '../utils/theme.dart';
 import '../widgets/email_editor.dart';
+import '../widgets/contact_suggestion_field.dart';
 import 'contacts_screen.dart';
+import 'package:enough_mail/enough_mail.dart';
 
 class ComposeScreen extends StatefulWidget {
   final EmailMessage? reply_to;
@@ -39,6 +42,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
   void initState() {
     super.initState();
     _initialize_message();
+    _load_contacts();
   }
 
   void _initialize_message() {
@@ -51,6 +55,11 @@ class _ComposeScreenState extends State<ComposeScreen> {
     }
   }
 
+  Future<void> _load_contacts() async {
+    final contacts_provider = Provider.of<ContactsProvider>(context, listen: false);
+    await contacts_provider.load_contacts();
+  }
+
   @override
   void dispose() {
     _subject_controller.dispose();
@@ -58,44 +67,6 @@ class _ComposeScreenState extends State<ComposeScreen> {
     _cc_controller.dispose();
     _bcc_controller.dispose();
     super.dispose();
-  }
-
-  Future<void> _pick_attachments() async {
-    try {
-      final file_paths = await FilePickerHelper.pickFiles(
-        dialogTitle: 'Select attachments',
-        allowMultiple: true,
-      );
-
-      if (file_paths != null && file_paths.isNotEmpty) {
-        setState(() {
-          _attachments.addAll(file_paths);
-        });
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error picking files: $e')),
-      );
-    }
-  }
-
-  Future<void> _add_contact() async {
-    final contact = await Navigator.push<Contact>(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const ContactsScreen(select_mode: true),
-      ),
-    );
-
-    if (contact != null) {
-      setState(() {
-        if (_to_controller.text.isNotEmpty) {
-          _to_controller.text += ', ${contact.email}';
-        } else {
-          _to_controller.text = contact.email;
-        }
-      });
-    }
   }
 
   Future<void> _send_message() async {
@@ -123,44 +94,43 @@ class _ComposeScreenState extends State<ComposeScreen> {
 
       final message = EmailMessage(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
-        subject: _subject_controller.text,
+        subject: _subject_controller.text.trim(),
+        body: _html_content,
         from: auth_provider.user_email ?? '',
-        to: _to_controller.text.split(',').map((e) => e.trim()).toList(),
+        to: _to_controller.text.isNotEmpty 
+            ? _to_controller.text.split(',').map((e) => e.trim()).toList() 
+            : [],
         cc: _cc_controller.text.isNotEmpty 
             ? _cc_controller.text.split(',').map((e) => e.trim()).toList() 
             : [],
         bcc: _bcc_controller.text.isNotEmpty 
             ? _bcc_controller.text.split(',').map((e) => e.trim()).toList() 
             : [],
-        body: _html_content,
-        html_body: _html_content,
         date: DateTime.now(),
-        is_read: false,
-        is_flagged: false,
-        labels: [],
-        attachments: _attachments.map((path) => EmailAttachment(
-          name: path.split('/').last,
-          content_type: 'application/octet-stream',
-          size: 0,
-          data: [],
-        )).toList(),
+        folder: 'Drafts',
+        uid: DateTime.now().millisecondsSinceEpoch.toString(),
+        timestamp: DateTime.now().millisecondsSinceEpoch,
+        attachments: _attachments.map((path) => {
+            'name': path.split('/').last,
+            'size': 0,
+            'type': 'application/octet-stream',
+          }).toList(),
         message_id: '',
-        uid: '',
-        folder: 'SENT',
+        encoding: '',
       );
 
-      await email_provider.send_message(message);
+      await email_provider.send_email(message);
       
       if (mounted) {
-        Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Message sent successfully')),
         );
+        Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to send message: $e')),
+          SnackBar(content: Text('Error sending message: $e')),
         );
       }
     } finally {
@@ -172,199 +142,357 @@ class _ComposeScreenState extends State<ComposeScreen> {
     }
   }
 
+  Future<void> _add_attachment() async {
+    try {
+      final files = await FilePickerHelper.pick_multiple_files();
+      if (files.isNotEmpty) {
+        setState(() {
+          _attachments.addAll(files.map((file) => file.path));
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error picking file: $e')),
+        );
+      }
+    }
+  }
+
+  void _remove_attachment(int index) {
+    setState(() {
+      _attachments.removeAt(index);
+    });
+  }
+
+  void _add_contact_from_contacts() async {
+    final contact = await Navigator.push<Contact>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const ContactsScreen(),
+      ),
+    );
+    
+    if (contact != null) {
+      setState(() {
+        if (_to_controller.text.isNotEmpty) {
+          _to_controller.text += ', ${contact.email}';
+        } else {
+          _to_controller.text = contact.email;
+        }
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final is_dark = theme.brightness == Brightness.dark;
+    final screen_width = MediaQuery.of(context).size.width;
+    final is_desktop = screen_width > 1024;
     
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.9,
-      decoration: BoxDecoration(
-        color: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
+    return Scaffold(
+      backgroundColor: is_dark ? AppTheme.dark_background : AppTheme.light_background,
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
+        foregroundColor: is_dark ? AppTheme.dark_text : AppTheme.light_text,
+        title: Text(
+          widget.reply_to != null ? 'Reply' : (widget.forward_from != null ? 'Forward' : 'New Message'),
+          style: TextStyle(
+            fontSize: is_desktop ? 18 : 16,
+            fontWeight: FontWeight.w600,
+            color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
+          ),
         ),
+        actions: [
+          IconButton(
+            onPressed: _is_loading ? null : _send_message,
+            icon: _is_loading 
+                ? SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : Icon(
+                    Icons.send, 
+                    size: 20,
+                    color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
+                  ),
+            tooltip: 'Send',
+          ),
+        ],
       ),
-      child: Column(
+      body: Column(
         children: [
-          // Header with close button
+          // Compact header section
           Container(
-            padding: const EdgeInsets.all(16),
+            width: double.infinity,
+            padding: EdgeInsets.all(is_desktop ? 20 : 16),
             decoration: BoxDecoration(
-              color: AppTheme.gold_primary,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
+              color: is_dark ? AppTheme.dark_surface : AppTheme.light_surface,
+              border: Border(
+                bottom: BorderSide(
+                  color: is_dark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.2),
+                  width: 1,
+                ),
               ),
             ),
-            child: Row(
+            child: Column(
               children: [
-                IconButton(
-                  icon: const Icon(Icons.close, color: Colors.black),
-                  onPressed: () => Navigator.pop(context),
+                // To field
+                ContactSuggestionField(
+                  controller: _to_controller,
+                  label: 'To',
+                  icon: Icons.person,
+                  is_dark: is_dark,
+                  on_contact_pick: _add_contact_from_contacts,
                 ),
-                const Expanded(
-                  child: Text(
-                    'Compose Message',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                
+                const SizedBox(height: 12),
+                
+                // CC and BCC toggle row
+                Row(
+                  children: [
+                    TextButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _show_cc = !_show_cc;
+                          if (!_show_cc) _cc_controller.clear();
+                        });
+                      },
+                      icon: Icon(
+                        _show_cc ? Icons.expand_less : Icons.expand_more,
+                        size: 16,
+                        color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
+                      ),
+                      label: Text(
+                        'CC',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: _show_cc 
+                              ? AppTheme.gold_primary 
+                              : (is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary),
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        minimumSize: Size.zero,
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 16),
+                    TextButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _show_bcc = !_show_bcc;
+                          if (!_show_bcc) _bcc_controller.clear();
+                        });
+                      },
+                      icon: Icon(
+                        _show_bcc ? Icons.expand_less : Icons.expand_more,
+                        size: 16,
+                        color: is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary,
+                      ),
+                      label: Text(
+                        'BCC',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: _show_bcc 
+                              ? AppTheme.gold_primary 
+                              : (is_dark ? AppTheme.dark_text_secondary : AppTheme.light_text_secondary),
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        minimumSize: Size.zero,
+                      ),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  icon: _is_loading 
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
-                          ),
-                        )
-                      : const Icon(Icons.send, color: Colors.black),
-                  onPressed: _is_loading ? null : _send_message,
+                
+                // CC field (expandable)
+                if (_show_cc) ...[
+                  const SizedBox(height: 8),
+                  ContactSuggestionField(
+                    controller: _cc_controller,
+                    label: '',
+                    icon: Icons.people,
+                    is_dark: is_dark,
+                    on_contact_pick: _add_contact_from_contacts,
+                  ),
+                ],
+                
+                // BCC field (expandable)
+                if (_show_bcc) ...[
+                  const SizedBox(height: 8),
+                  ContactSuggestionField(
+                    controller: _bcc_controller,
+                    label: '',
+                    icon: Icons.people_outline,
+                    is_dark: is_dark,
+                    on_contact_pick: _add_contact_from_contacts,
+                  ),
+                ],
+                
+                const SizedBox(height: 12),
+                
+                // Subject field
+                ContactSuggestionField(
+                  controller: _subject_controller,
+                  label: 'Subject',
+                  icon: Icons.subject,
+                  is_dark: is_dark,
                 ),
               ],
             ),
           ),
-          // Content
+          
+          // Message content section
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(is_desktop ? 20 : 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TextFormField(
-                    controller: _to_controller,
-                    decoration: const InputDecoration(
-                      labelText: 'To *',
-                      prefixIcon: Icon(Icons.person),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter recipient email';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
+                  // Content header with attachment button
                   Row(
                     children: [
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _show_cc = !_show_cc;
-                          });
-                        },
-                        child: Text(_show_cc ? 'Hide CC' : 'Add CC'),
+                      Icon(
+                        Icons.edit,
+                        color: AppTheme.gold_primary,
+                        size: 18,
                       ),
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _show_bcc = !_show_bcc;
-                          });
-                        },
-                        child: Text(_show_bcc ? 'Hide BCC' : 'Add BCC'),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Message',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
+                        ),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: _add_attachment,
+                        icon: Icon(
+                          Icons.attach_file,
+                          color: AppTheme.gold_primary,
+                          size: 20,
+                        ),
+                        tooltip: 'Add attachment',
                       ),
                     ],
                   ),
-                  if (_show_cc) ...[
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _cc_controller,
-                      decoration: const InputDecoration(
-                        labelText: 'CC',
-                        prefixIcon: Icon(Icons.copy),
-                      ),
-                    ),
-                  ],
-                  if (_show_bcc) ...[
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _bcc_controller,
-                      decoration: const InputDecoration(
-                        labelText: 'BCC',
-                        prefixIcon: Icon(Icons.copy),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _subject_controller,
-                    decoration: const InputDecoration(
-                      labelText: 'Subject *',
-                      prefixIcon: Icon(Icons.subject),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter subject';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  if (_attachments.isNotEmpty) ...[
-                    Container(
-                      padding: const EdgeInsets.all(8),
+                  
+                  const SizedBox(height: 12),
+                  
+                  // Email editor
+                  Expanded(
+                    child: Container(
                       decoration: BoxDecoration(
-                        color: is_dark ? AppTheme.dark_card : Colors.grey[100],
+                        color: is_dark ? Colors.grey.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: is_dark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.2),
+                        ),
+                      ),
+                      child: EmailEditor(
+                        initialValue: _html_content,
+                        onChanged: (content) {
+                          setState(() {
+                            _html_content = content;
+                          });
+                        },
+                        hint: 'Compose your message...',
+                      ),
+                    ),
+                  ),
+                  
+                  // Attachments list (compact)
+                  if (_attachments.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: is_dark ? Colors.grey.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: is_dark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.2),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Attachments:',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          ...(_attachments.map((path) => Row(
+                          Row(
                             children: [
-                              Expanded(
-                                child: Text(
-                                  path.split('/').last,
-                                  style: TextStyle(
-                                    color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
-                                  ),
-                                ),
+                              Icon(
+                                Icons.attach_file,
+                                color: AppTheme.gold_primary,
+                                size: 16,
                               ),
-                              IconButton(
-                                icon: Icon(
-                                  Icons.close,
-                                  size: 16,
-                                  color: AppTheme.error_color,
+                              const SizedBox(width: 8),
+                              Text(
+                                'Attachments (${_attachments.length})',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
                                 ),
-                                onPressed: () {
-                                  setState(() {
-                                    _attachments.remove(path);
-                                  });
-                                },
                               ),
                             ],
-                          ))),
+                          ),
+                          const SizedBox(height: 8),
+                          ...(_attachments.asMap().entries.map((entry) {
+                            final index = entry.key;
+                            final attachment = entry.value;
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 4),
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: is_dark ? Colors.grey.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.05),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.insert_drive_file,
+                                    color: AppTheme.gold_primary,
+                                    size: 16,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      attachment.split('/').last,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: is_dark ? AppTheme.dark_text : AppTheme.light_text,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () => _remove_attachment(index),
+                                    icon: Icon(
+                                      Icons.close,
+                                      color: AppTheme.error_color,
+                                      size: 16,
+                                    ),
+                                    tooltip: 'Remove attachment',
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                  ),
+                                ],
+                              ),
+                            );
+                          })),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
                   ],
-                  SizedBox(
-                    height: 300,
-                    child: EmailEditor(
-                      initialValue: _html_content,
-                      onChanged: (html) {
-                        setState(() {
-                          _html_content = html;
-                        });
-                      },
-                      hint: 'Compose your message...',
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -381,9 +509,11 @@ void showComposeModal(BuildContext context, {EmailMessage? reply_to, EmailMessag
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (context) => ComposeScreen(
-      reply_to: reply_to,
-      forward_from: forward_from,
+    builder: (context) => Material(
+      child: ComposeScreen(
+        reply_to: reply_to,
+        forward_from: forward_from,
+      ),
     ),
   );
 } 

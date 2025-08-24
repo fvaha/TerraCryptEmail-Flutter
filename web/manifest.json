@@ -1,11 +1,11 @@
 {
-    "name": "terra_crypt_email",
-    "short_name": "terra_crypt_email",
+    "name": "TerraCrypt Mail",
+    "short_name": "TerraCrypt",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "A comprehensive Flutter email client with IMAP/SMTP support and encryption features",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

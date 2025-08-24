@@ -1,142 +1,153 @@
-# TerraCrypt Email
+# TerraCrypt Email - Flutter Email Client
 
-A comprehensive Flutter email client with IMAP/SMTP support, styled like Outlook Mail for iOS.
+A comprehensive Flutter email client with IMAP/SMTP support, built with the enough_mail library.
 
 ## Features
 
-### Core Email Functionality
-- **IMAP/SMTP Support**: Full email protocol support using `enough_mail`
-- **Message Management**: Send, receive, reply, forward emails
-- **Rich Text Editor**: WYSIWYG email composition with HTML support
-- **Attachments**: File selection and sending capabilities
-
-### User Interface
-- **Outlook-like Design**: Modern UI inspired by Outlook Mail for iOS
-- **Swipe Gestures**: 
-  - Swipe right to left: Delete mail
-  - Swipe left to right: Mark as read/unread
-- **Folder Navigation**: Inbox, Sent, Drafts, Trash, Junk folders
-- **Search**: Full-text search across messages
-
-### Advanced Features
-- **Contact Management**: Add, edit, delete contacts with SQLite storage
-- **CC/BCC Support**: Multiple recipient management
-- **Message Actions**: Flag, tag, move to junk, delete without reading
-- **Print & Share**: Print emails to PDF and share functionality
-- **Email Signatures**: Support for email signatures
-- **File Sharing**: Share files through the platform
-
-## Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/yourusername/terra_crypt_email.git
-cd terra_crypt_email
-```
-
-2. Install dependencies:
-```bash
-flutter pub get
-```
-
-3. Create a `.env` file in the root directory with your email server settings:
-```env
-# Email Server Configuration
-IMAP_SERVER=imap.gmail.com
-IMAP_PORT=993
-SMTP_SERVER=smtp.gmail.com
-SMTP_PORT=587
-```
-
-4. Run the app:
-```bash
-flutter run
-```
+- **Real Email Support**: Connects to actual mail servers via IMAP/SMTP
+- **No Dummy Data**: All email operations use real mail server connections
+- **Cross-Platform**: Works on Android, iOS, Windows, macOS, and Linux
+- **Modern UI**: Glassmorphism design with responsive layout
+- **Secure**: SSL/TLS encryption for all connections
+- **Performance**: Efficient caching and connection management
 
 ## Configuration
 
-### Email Server Settings
+### 1. Mail Server Setup
 
-The app supports various email providers. Here are common configurations:
+Edit `lib/utils/mail_config.dart` with your mail server details:
+
+```dart
+class MailConfig {
+  // IMAP Server (for receiving emails)
+  static const String imap_server = 'your-imap-server.com';  // Your IMAP server
+  static const int imap_port = 993;                         // Your IMAP port
+  static const bool imap_ssl = true;                        // Use SSL/TLS
+  
+  // SMTP Server (for sending emails)
+  static const String smtp_server = 'your-smtp-server.com'; // Your SMTP server
+  static const int smtp_port = 465;                         // Your SMTP port
+  static const bool smtp_ssl = true;                        // Use SSL/TLS
+  
+  // Authentication
+  static const String auth_method = 'LOGIN';                // Auth method
+}
+```
+
+### 2. Common Mail Server Settings
 
 #### Gmail
-- IMAP Server: `imap.gmail.com`
-- IMAP Port: `993`
-- SMTP Server: `smtp.gmail.com`
-- SMTP Port: `587`
+```dart
+static const String imap_server = 'imap.gmail.com';
+static const int imap_port = 993;
+static const String smtp_server = 'smtp.gmail.com';
+static const int smtp_port = 465;
+```
 
 #### Outlook/Hotmail
-- IMAP Server: `outlook.office365.com`
-- IMAP Port: `993`
-- SMTP Server: `smtp-mail.outlook.com`
-- SMTP Port: `587`
+```dart
+static const String imap_server = 'outlook.office365.com';
+static const int imap_port = 993;
+static const String smtp_server = 'smtp-mail.outlook.com';
+static const int smtp_port = 587;
+```
 
 #### Yahoo
-- IMAP Server: `imap.mail.yahoo.com`
-- IMAP Port: `993`
-- SMTP Server: `smtp.mail.yahoo.com`
-- SMTP Port: `587`
+```dart
+static const String imap_server = 'imap.mail.yahoo.com';
+static const int imap_port = 993;
+static const String smtp_server = 'smtp.mail.yahoo.com';
+static const int smtp_port = 465;
+```
 
 ## Usage
 
-### Login
-1. Enter your email address and password
-2. Configure server settings (IMAP/SMTP servers and ports)
-3. Tap "Login" to connect to your email server
+### 1. Build and Run
 
-### Composing Emails
-1. Tap the compose button (pencil icon)
-2. Enter recipients in the "To" field
-3. Add CC/BCC recipients if needed
-4. Enter subject and compose your message
-5. Attach files using the attachment button
-6. Tap send to send the email
+```bash
+# Get dependencies
+flutter pub get
 
-### Managing Messages
-- **Swipe right to left**: Delete message
-- **Swipe left to right**: Mark as read/unread
-- **Long press**: Access additional options (reply, forward, flag, delete)
-- **Search**: Use the search icon to find specific messages
+# Run on your preferred platform
+flutter run
+```
 
-### Contacts
-- Add contacts with name, email, phone, company, and notes
-- Search contacts by name, email, or company
-- Select contacts when composing emails
+### 2. Connect to Mail Server
+
+1. Launch the app
+2. Enter your email address and password
+3. The app will automatically connect to your configured mail server
+4. Start reading and sending emails
+
+### 3. Platform Support
+
+- **Native Platforms** (Android, iOS, Windows, macOS, Linux): Full IMAP/SMTP functionality
+- **Web Platform**: Limited functionality (no IMAP/SMTP access due to browser restrictions)
 
 ## Architecture
 
-The app follows a clean architecture pattern with:
+### Core Components
 
-- **Models**: Email message and contact data structures
-- **Providers**: State management using Provider pattern
-- **Services**: Email and contacts business logic
-- **Screens**: UI components and navigation
-- **Utils**: Theme and utility functions
+- **EmailService**: Handles all IMAP/SMTP operations
+- **EmailProvider**: State management for email operations
+- **AuthProvider**: User authentication and session management
+- **UI Components**: Modern, responsive email interface
+
+### Key Features
+
+- **Connection Management**: Automatic reconnection and health monitoring
+- **Caching**: Efficient message caching for better performance
+- **Error Handling**: Comprehensive error handling and user feedback
+- **Performance Monitoring**: Built-in performance tracking and optimization
 
 ## Dependencies
 
-- `enough_mail`: IMAP/SMTP protocol support
-- `flutter_quill`: Rich text editing
-- `html_editor_enhanced`: HTML email composition
-- `flutter_slidable`: Swipe gestures
-- `sqflite`: Local database storage
-- `provider`: State management
-- `share_plus`: File sharing
-- `printing`: PDF generation
-- `file_picker`: File selection
+- **enough_mail**: IMAP/SMTP email protocol implementation
+- **provider**: State management
+- **flutter_hooks**: UI state management
+- **file_picker**: File attachment handling
+- **shared_preferences**: Local storage
 
-## Contributing
+## Troubleshooting
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
+### Connection Issues
+
+1. **Check Server Settings**: Verify IMAP/SMTP server addresses and ports
+2. **SSL/TLS**: Ensure SSL is enabled for secure connections
+3. **Authentication**: Verify username/password and authentication method
+4. **Firewall**: Check if your network allows the required ports
+
+### Common Error Messages
+
+- **"Connection timeout"**: Check server address and network connection
+- **"Authentication failed"**: Verify username/password
+- **"SSL/TLS error"**: Ensure SSL is enabled and port is correct
+
+## Development
+
+### Project Structure
+
+```
+lib/
+├── main.dart                 # App entry point
+├── models/                   # Data models
+├── providers/                # State management
+├── screens/                  # UI screens
+├── services/                 # Business logic
+├── utils/                    # Utilities and configuration
+└── widgets/                  # Reusable UI components
+```
+
+### Adding New Features
+
+1. **Email Operations**: Extend `EmailService` class
+2. **UI Components**: Add new widgets in `widgets/` directory
+3. **State Management**: Extend existing providers or create new ones
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is proprietary software. All rights reserved.
 
 ## Support
 
-For support and questions, please open an issue on GitHub. 
+For support and questions, please contact the development team.

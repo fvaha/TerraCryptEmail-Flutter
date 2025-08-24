@@ -40,6 +40,7 @@ dependencies:
   shared_preferences: ^2.2.2
   sqflite: ^2.3.0
   sqflite_common_ffi: ^2.3.2
+  sqflite_common_ffi_web: ^0.4.2+3
   
   # PDF generation (updated for compatibility)
   pdf: ^3.11.3
@@ -65,8 +66,6 @@ dependencies:
   crypto: ^3.0.3
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
   flutter_lints: ^6.0.0
 
 flutter:
@@ -75,4 +74,9 @@ flutter:
   assets:
     - .env
     - assets/images/
-    - assets/icons/ 
+    - assets/icons/
+    - assets/icons/android/
+    - assets/icons/ios/
+    - assets/icons/windows/
+    - assets/icons/linux/
+    - assets/icons/macos/ 
